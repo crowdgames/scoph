@@ -3,9 +3,13 @@ use crate::prelude::*;
 use alloc::rc::Rc;
 use ordermap::OrderSet;
 
+#[cfg(test)]
+use get_size::GetSize;
+
 type HashSet<T> = OrderSet<T, fnv::FnvBuildHasher>;
 
 #[derive(Debug, Clone)]
+#[cfg_attr(test, derive(GetSize))]
 pub enum Transform {
     Ident,
     Rotate90,
@@ -132,6 +136,15 @@ pub struct TransformStack {
     // NOTE: could potentially optimize this by using Rc's in a StackState's transform list
     applications: Vec<Transform>,
     seen: HashSet<NodeAction>,
+}
+
+#[cfg(test)]
+impl GetSize for TransformStack {
+    fn get_heap_size(&self) -> usize {
+        let mut total = 0;
+        total += GetSize::get_heap_size(&self.applications);
+        total
+    }
 }
 
 impl TransformStack {

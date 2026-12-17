@@ -11,12 +11,16 @@ use crate::{
 use anyhow::anyhow;
 
 #[cfg(test)]
+use get_size::GetSize;
+
+#[cfg(test)]
 mod test;
 
 pub type NodeIndex = usize;
 type EdgeIndex = usize;
 
 #[derive(Debug, Clone)]
+#[cfg_attr(test, derive(GetSize))]
 struct Node {
     action: NodeAction,
     info: Info,
@@ -25,6 +29,7 @@ struct Node {
 }
 
 #[derive(Debug, Clone)]
+#[cfg_attr(test, derive(GetSize))]
 struct Edge {
     target: NodeIndex,
     next: Option<EdgeIndex>,
@@ -32,6 +37,7 @@ struct Edge {
 
 // from https://smallcultfollowing.com/babysteps/blog/2015/04/06/modeling-graphs-in-rust-using-vector-indices/
 #[derive(Default, Debug, Clone)]
+#[cfg_attr(test, derive(GetSize))]
 pub(crate) struct Graph {
     nodes: Vec<Node>,
     edges: Vec<Edge>,
@@ -91,6 +97,7 @@ impl<'graph> Iterator for Successors<'graph> {
 /// An immutable structure that represents a TRRBT program.
 /// They can be deserialized a from json files.
 #[derive(Debug, Clone)]
+#[cfg_attr(test, derive(GetSize))]
 pub struct BehaviorTree {
     name: CString,
     desc: CString,

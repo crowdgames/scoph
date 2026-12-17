@@ -4,6 +4,9 @@ use toodee::Coordinate;
 
 use super::TRRBTPattern;
 
+#[cfg(test)]
+use get_size::GetSize;
+
 /// A 2-tuple of patterns. The left-hand side will be searched for on the board, and the right-hand
 /// side is the aforementioned's replacement.
 pub type Rewrite = (TRRBTPattern, TRRBTPattern);
@@ -13,6 +16,18 @@ pub type MatchCoords = Vec<Coordinate>;
 /// An ordered map of [Rewrite]'s to lists of coordinates where they matched on the board.
 #[derive(Debug, Default, Eq, PartialEq)]
 pub struct PlayerChoices(OrderMap<Rewrite, MatchCoords, fnv::FnvBuildHasher>);
+
+#[cfg(test)]
+impl GetSize for PlayerChoices {
+    fn get_heap_size(&self) -> usize {
+        let mut total = 0;
+        for (k, v) in self.0.iter() {
+            total += GetSize::get_heap_size(&k);
+            total += GetSize::get_heap_size(&v);
+        }
+        total
+    }
+}
 
 impl PlayerChoices {
     /// Inserts a rewrite and list of coordinates. Will not be inserted if coords is empty.

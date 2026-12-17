@@ -16,11 +16,26 @@ use crate::interpreter::IError;
 
 use alloc::ffi::CString;
 
+#[cfg(test)]
+use get_size::GetSize;
+
 type LayersAndPatterns = BTreeMap<String, TooDee<CString>>;
 
 /// A key-value structure of layer names ([CString]s) and 2D arrays
 #[derive(Debug, Default, Hash, Clone, Serialize, PartialEq, Eq)]
 pub struct TRRBTPattern(LayersAndPatterns);
+
+#[cfg(test)]
+impl GetSize for TRRBTPattern {
+    fn get_heap_size(&self) -> usize {
+        let mut total = 0;
+        for (k, v) in self.0.iter() {
+            total += GetSize::get_heap_size(k);
+            total += GetSize::get_heap_size(&v.data());
+        }
+        total
+    }
+}
 
 impl TRRBTPattern {
     /// Creates a pattern with a single layer named "main," filled with the provided default cell at

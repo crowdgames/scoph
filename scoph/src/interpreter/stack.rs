@@ -3,6 +3,9 @@ use alloc::{collections::BTreeSet, ffi::CString, rc::Rc, str::FromStr};
 use derive_more::Debug;
 use rand::{Rng, seq::IteratorRandom};
 
+#[cfg(test)]
+use get_size::GetSize;
+
 use crate::{
     common::{NodeAction, NodeIndex, PlayerId, TRRBTPattern},
     interpreter::{
@@ -15,6 +18,7 @@ use crate::{
 pub use crate::common::PlayerChoices;
 
 #[derive(Debug, Clone)]
+#[cfg_attr(test, derive(GetSize))]
 pub enum StackState {
     LoopUntilAll {
         any_success: bool,
@@ -143,6 +147,7 @@ impl<'a> From<&'a Source> for StackState {
 }
 
 #[derive(Debug, Clone)]
+#[cfg_attr(test, derive(GetSize))]
 pub enum Source {
     // node action from a real node in the tree
     Tree {
@@ -196,6 +201,7 @@ impl Source {
 
 /// A frame that lives on the execution stack
 #[derive(Debug, Clone)]
+#[cfg_attr(test, derive(GetSize))]
 pub struct Frame {
     source: Source,
     child: usize,
@@ -203,6 +209,7 @@ pub struct Frame {
 }
 
 #[derive(Debug, PartialEq, Eq)]
+#[cfg_attr(test, derive(GetSize))]
 pub enum Outcome {
     Win(PlayerId),
     Lose(PlayerId),

@@ -8,9 +8,10 @@ use std::time::Instant;
 
 use crate::common::BehaviorTree;
 use crate::interpreter::visitor::ViewAndAccept;
-use crate::interpreter::{Interpreter, Outcome, Visitor};
+use crate::interpreter::{Interpreter, Outcome, Status, Visitor};
 use crate::prelude::TRRBTPattern;
 
+use get_size::GetSize;
 use pretty_assertions::assert_eq;
 
 #[derive(Debug)]
@@ -18,12 +19,14 @@ struct TimeTester {
     steps: u16,
     start: Instant,
     end: Instant,
+    max_memory_used: usize,
 }
 
 impl Default for TimeTester {
     fn default() -> Self {
         Self {
             steps: 0,
+            max_memory_used: 0,
             start: Instant::now(),
             end: Instant::now(),
         }
@@ -120,6 +123,14 @@ impl DataSet {
 
         variance.as_micros().isqrt()
     }
+
+    fn max_mem(&self) -> usize {
+        self.samples
+            .iter()
+            .map(|tt| tt.max_memory_used)
+            .max()
+            .unwrap()
+    }
 }
 
 impl Display for DataSet {
@@ -127,10 +138,11 @@ impl Display for DataSet {
         let label = if self.dynamic { "DYNAMIC" } else { "STATIC" };
         write!(
             f,
-            "{label} TIME: n={}, steps={}, node_count={}, time_mean={:?} time_min={:?} time_max={:?}  time_std={:?}",
+            "{label} TIME: n={}, steps={}, node_count={}, max_mem={}, time_mean={:?} time_min={:?} time_max={:?}  time_std={:?}",
             self.samples.len(),
             self.mean_steps(),
             self.node_count,
+            self.max_mem(),
             self.mean(),
             self.min(),
             self.max(),
@@ -166,13 +178,42 @@ fn test_times(
     for _ in 0..times {
         let mut dtt = TimeTester::default();
         let mut di = Interpreter::new(d.clone());
-        di.run::<_, ViewAndAccept>(&mut dtt).unwrap();
+        // di.run::<_, ViewAndAccept>(&mut dtt).unwrap();
+        di.startup(&mut dtt).unwrap();
+        loop {
+            match di.step().unwrap() {
+                Status::Unstarted => unreachable!(),
+                Status::InProgress => {
+                    dtt.max_memory_used = di.get_size();
+                    di.view_board(&mut dtt);
+                }
+                Status::Finished => {
+                    dtt.accept_outcome(di.outcome());
+                    break;
+                }
+                Status::WaitingForChoice => todo!(),
+            }
+        }
         expectation(&di);
         d_samples.push(dtt);
 
         let mut stt = TimeTester::default();
         let mut si = Interpreter::new(s.clone());
-        si.run::<_, ViewAndAccept>(&mut stt).unwrap();
+        si.startup(&mut stt).unwrap();
+        loop {
+            match si.step().unwrap() {
+                Status::Unstarted => unreachable!(),
+                Status::InProgress => {
+                    stt.max_memory_used = si.get_size();
+                    si.view_board(&mut stt);
+                }
+                Status::Finished => {
+                    stt.accept_outcome(si.outcome());
+                    break;
+                }
+                Status::WaitingForChoice => todo!(),
+            }
+        }
         expectation(&di);
         s_samples.push(stt);
     }

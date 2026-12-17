@@ -7,6 +7,9 @@ use alloc::{ffi::CString, str::FromStr};
 use serde::{Deserialize, Serialize};
 use serde_with::{NoneAsEmptyString, serde_as};
 
+#[cfg(test)]
+use get_size::GetSize;
+
 pub use choice::{MatchCoords, PlayerChoices, Rewrite};
 pub use pattern::TRRBTPattern;
 pub use tree::{BehaviorTree, NodeIndex};
@@ -15,6 +18,7 @@ mod test;
 
 /// An ID of a player from the TRRBT program.
 #[derive(Debug, Clone, Hash, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(GetSize))]
 pub struct PlayerId(pub CString);
 
 impl PlayerId {
@@ -106,6 +110,7 @@ pub fn replace_chars(source: &str, what: &str, with: &str) -> String {
 /// The comment and id of a node from a TRRBT program.
 #[serde_as]
 #[derive(Default, Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[cfg_attr(test, derive(GetSize))]
 pub struct Info {
     #[serde(default)]
     nid: String,
@@ -147,6 +152,7 @@ fn one_times() -> u32 {
 #[derive(Debug, strum::Display, Clone, Hash, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "type", rename_all = "kebab-case")]
 #[strum(serialize_all = "kebab-case")]
+#[cfg_attr(test, derive(GetSize))]
 pub enum NodeAction {
     // Tree Macros
     XIdent,

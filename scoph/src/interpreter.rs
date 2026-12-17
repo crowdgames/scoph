@@ -5,6 +5,9 @@ mod visitor;
 
 use alloc::rc::Rc;
 
+#[cfg(test)]
+use get_size::GetSize;
+
 pub use err::IError;
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
@@ -33,6 +36,7 @@ use crate::{
 mod test;
 
 /// The core of running a scoph game. Holds onto a behavior tree and runs until the game finishes.
+#[cfg_attr(test, derive(GetSize))]
 pub struct Interpreter {
     tree: Rc<BehaviorTree>,
     board: TRRBTPattern,
@@ -42,6 +46,7 @@ pub struct Interpreter {
     passed_frames: Vec<Frame>,
     transform_stack: TransformStack,
     outcome: Option<Outcome>,
+    #[cfg_attr(test, get_size(ignore))]
     rng: SmallRng,
 }
 
